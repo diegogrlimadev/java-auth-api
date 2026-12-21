@@ -210,7 +210,6 @@ UPDATE users SET failed_login_count = 0 WHERE email = 'pessoa@exemplo.com';
 ```java
 package com.diego.authapi.security;
 
-import com.diego.authapi.config.AppProperties;
 import com.diego.authapi.error.ApiException;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -253,7 +252,6 @@ public class LoginAttemptLimiter {
 ```java
 package com.diego.authapi.auth;
 
-import com.diego.authapi.config.AppProperties;
 import com.diego.authapi.security.LoginAttemptLimiter;
 import com.diego.authapi.user.User;
 import com.diego.authapi.user.UserRepository;

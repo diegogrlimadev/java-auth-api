@@ -1,5 +1,6 @@
 target/
 .env
+.env.prod
 .idea/
 *.iml
 .vscode/

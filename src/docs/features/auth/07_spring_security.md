@@ -198,7 +198,6 @@ requisição `OPTIONS` que o navegador faz antes) por uma hora.
 package com.diego.authapi.security;
 
 import com.diego.authapi.auth.SessionRepository;
-import com.diego.authapi.config.AppProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;

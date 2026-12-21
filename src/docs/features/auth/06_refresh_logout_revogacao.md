@@ -102,7 +102,6 @@ public record TokenPair(String accessToken, Duration accessTtl,
 ```java
 package com.diego.authapi.auth;
 
-import com.diego.authapi.config.AppProperties;
 import com.diego.authapi.error.ApiException;
 import com.diego.authapi.security.JwtService;
 import com.diego.authapi.user.UserRepository;
@@ -364,7 +363,6 @@ public class AuthService {
 ```java
 package com.diego.authapi.auth;
 
-import com.diego.authapi.config.AppProperties;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 

@@ -49,7 +49,6 @@ import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
-import com.diego.authapi.config.AppProperties;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -61,62 +60,62 @@ import java.util.UUID;
 @Service
 public class JwtService {
 
-    private static final String SESSION_CLAIM = "sid";
-    private static final String TOKEN_TYPE = "at+jwt"; // RFC 9068
+  private static final String SESSION_CLAIM = "sid";
+  private static final String TOKEN_TYPE = "at+jwt"; // RFC 9068
 
-    private final AppProperties.Jwt settings;
-    private final Clock clock;
-    private final Algorithm algorithm;
-    private final JWTVerifier verifier;
+  private final AppProperties.Jwt settings;
+  private final Clock clock;
+  private final Algorithm algorithm;
+  private final JWTVerifier verifier;
 
-    public JwtService(AppProperties properties, Clock clock) {
-        this.settings = properties.jwt();
-        this.clock = clock;
+  public JwtService(AppProperties properties, Clock clock) {
+    this.settings = properties.jwt();
+    this.clock = clock;
 
-        byte[] key = Base64.getDecoder().decode(settings.secret());
-        if (key.length < 32) {
-            throw new IllegalStateException("JWT_SECRET precisa ter ao menos 32 bytes (openssl rand -base64 32)");
-        }
-        this.algorithm = Algorithm.HMAC256(key);
-        // O algoritmo é fixado aqui; o "alg" escrito no token não é obedecido.
-        this.verifier = JWT.require(algorithm)
-                .withIssuer(settings.issuer())
-                .withAudience(settings.audience())
-                .withClaimPresence("sub")
-                .withClaimPresence("exp")
-                .withClaimPresence(SESSION_CLAIM)
-                .acceptLeeway(5)
-                .build();
+    byte[] key = Base64.getDecoder().decode(settings.secret());
+    if (key.length < 32) {
+      throw new IllegalStateException("JWT_SECRET precisa ter ao menos 32 bytes (openssl rand -base64 32)");
     }
+    this.algorithm = Algorithm.HMAC256(key);
+    // O algoritmo é fixado aqui; o "alg" escrito no token não é obedecido.
+    this.verifier = JWT.require(algorithm)
+            .withIssuer(settings.issuer())
+            .withAudience(settings.audience())
+            .withClaimPresence("sub")
+            .withClaimPresence("exp")
+            .withClaimPresence(SESSION_CLAIM)
+            .acceptLeeway(5)
+            .build();
+  }
 
-    public String createAccessToken(UUID userId, UUID sessionId) {
-        Instant now = clock.instant();
-        // O payload é apenas codificado em Base64: nada sensível aqui.
-        return JWT.create()
-                .withHeader(java.util.Map.of("typ", TOKEN_TYPE))
-                .withIssuer(settings.issuer())
-                .withAudience(settings.audience())
-                .withSubject(userId.toString())
-                .withClaim(SESSION_CLAIM, sessionId.toString())
-                .withJWTId(UUID.randomUUID().toString())
-                .withIssuedAt(now)
-                .withExpiresAt(now.plus(settings.accessTokenTtl()))
-                .sign(algorithm);
-    }
+  public String createAccessToken(UUID userId, UUID sessionId) {
+    Instant now = clock.instant();
+    // O payload é apenas codificado em Base64: nada sensível aqui.
+    return JWT.create()
+            .withHeader(java.util.Map.of("typ", TOKEN_TYPE))
+            .withIssuer(settings.issuer())
+            .withAudience(settings.audience())
+            .withSubject(userId.toString())
+            .withClaim(SESSION_CLAIM, sessionId.toString())
+            .withJWTId(UUID.randomUUID().toString())
+            .withIssuedAt(now)
+            .withExpiresAt(now.plus(settings.accessTokenTtl()))
+            .sign(algorithm);
+  }
 
-    public Optional<AuthenticatedUser> verify(String token) {
-        try {
-            DecodedJWT jwt = verifier.verify(token);
-            if (!TOKEN_TYPE.equals(jwt.getType())) {
-                return Optional.empty();
-            }
-            return Optional.of(new AuthenticatedUser(
-                    UUID.fromString(jwt.getSubject()),
-                    UUID.fromString(jwt.getClaim(SESSION_CLAIM).asString())));
-        } catch (JWTVerificationException | IllegalArgumentException | NullPointerException e) {
-            return Optional.empty();
-        }
+  public Optional<AuthenticatedUser> verify(String token) {
+    try {
+      DecodedJWT jwt = verifier.verify(token);
+      if (!TOKEN_TYPE.equals(jwt.getType())) {
+        return Optional.empty();
+      }
+      return Optional.of(new AuthenticatedUser(
+              UUID.fromString(jwt.getSubject()),
+              UUID.fromString(jwt.getClaim(SESSION_CLAIM).asString())));
+    } catch (JWTVerificationException | IllegalArgumentException | NullPointerException e) {
+      return Optional.empty();
     }
+  }
 }
 ```
 

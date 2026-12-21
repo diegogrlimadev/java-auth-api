@@ -1,0 +1,21 @@
+# Ativado com SPRING_PROFILES_ACTIVE=prod
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}${DB_URL_PARAMS:?sslmode=verify-full}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      data-source-properties:
+        connectTimeout: 10
+        socketTimeout: 30
+
+  flyway:
+    user: ${DB_MIGRATION_USER}
+    password: ${DB_MIGRATION_PASSWORD}
+
+server:
+
+  request:
+    header:
+      forwarded:
+        strategy:

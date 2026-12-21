@@ -1,17 +1,51 @@
 spring:
   application:
     name: java-auth-api
+  config:
+
+    import: optional:file:.env[.properties]
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:auth_db}
     username: ${DB_USER:postgres}
     password: ${DB_PASSWORD:postgres}
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+    error:
+      include-stacktrace: never
+      include-message: never
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     open-in-view: false
-    properties:
-      hibernate:
-        format_sql: true
 
 server:
   port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: java-auth-api
+    audience: java-auth-api-clients
+    access-token-ttl: 10m
+  session:
+    idle-timeout: 7d
+    absolute-timeout: 30d
+  cookie:
+    name: __Secure-refresh_token
+    secure: true
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  rate-limit:
+    requests-per-minute: 30
+    login-failures: 5
+    account-failures: 100
+  password:
+    check-compromised: true
